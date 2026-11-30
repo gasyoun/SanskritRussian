@@ -5,3 +5,8 @@
 .env
 .env.*
 !.env.example
+
+# Python bytecode caches — regenerated on every local run, never source
+# (dirty-tree sweep 30-11-2026: scripts/__pycache__/ was the only untracked dirt)
+__pycache__/
+*.pyc
