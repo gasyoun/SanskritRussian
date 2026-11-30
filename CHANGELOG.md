@@ -1,6 +1,6 @@
 # Changelog
 
-_Created: 01-07-2026 · Last updated: 03-09-2026_
+_Created: 01-07-2026 · Last updated: 30-11-2026_
 
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning is
@@ -9,6 +9,9 @@ All notable changes to this project are documented here. Format follows
 ## [Unreleased]
 <!-- entries land in changelog_queue/ -- appended via tools/changelog_queue_consume.py, consumed by cut_release.py at release-cut (H3355); direct bullets here are hook-blocked -->
 
+## [1.3.2] - 2026-11-30
+
+- **Added: semantic-fields analysis vs the MW sense tree (H6061, 07-10-2026).** New analysis/ layer joining the RU lemma glossary (Layer 2) against the kosha WordSem 3-layer gold (H1453): per-field coverage/richness table (26 semdoms), gap flags (low_coverage/thin_ru on plant 35.3%, substance 33.6%, food, artifact, animal), RU-richer census (32,591 of 40,370 RU lemmas carry no field tag — pronouns/particles/verb roots are outside the WN-based tree), and ru_wsd_bridge.tsv (2,761 multi-field lemmas: median 14 distinct RU renderings vs 4 for mono-field, entropy 3.25 vs 1.92 bits) as the join input for WSD on RU translations (B11). Deterministic builder scripts/build_semantic_fields_vs_mw.py; sanity floors 40%/60% exit 2.
 ## [1.3.1] - 2026-09-03
 ### Changed
 - **Marker-residual recovery measured and documented (H3876, 03-09-2026).** The pipeline in the
