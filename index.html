@@ -64,7 +64,7 @@ const S2I = {A:'ā',I:'ī',U:'ū',f:'ṛ',F:'ṝ',x:'ḷ',X:'ḹ',E:'ai',O:'au',
 function iast(s){let o='';for(const c of s)o+=(S2I[c]!==undefined?S2I[c]:c);return o;}
 
 const cache={};            // layer -> grouped array
-let layer='root', data=null;
+let layer='root';
 const out=document.getElementById('out'), status=document.getElementById('status'),
       countEl=document.getElementById('count'), q=document.getElementById('q'),
       ruBox=document.getElementById('ru');
@@ -108,8 +108,8 @@ async function fetchText(url){
   catch(e){return '';}
 }
 async function load(l){
-  if(cache[l]){data=cache[l];return;}
-  status.textContent='Loading '+l+'s…'; out.innerHTML='';
+  if(cache[l])return;
+  status.textContent='Loading '+l+'s…'; out.innerHTML=''; countEl.textContent='';
   const [txt,provTxt,ambTxt]=await Promise.all([
     fetchText(l+'_glossary.tsv'),
     fetchText(l+'_provenance.tsv'),
@@ -122,9 +122,16 @@ async function load(l){
     const p=prov.get(e.key); e.source=p?p.source:''; e.registers=p?p.registers:'';
     const a=amb.get(e.key); e.ambN=a?a.n:0; e.ambSample=a?a.sample:'';
   }
-  cache[l]=rows; data=cache[l];
+  cache[l]=rows;
+}
+async function selectLayer(l){
+  layer=l;
+  await load(l);
+  if(layer===l)render();
 }
 function render(){
+  const data=cache[layer];
+  if(!data)return; // A loading layer must not render another layer's results.
   const term=q.value.trim().toLowerCase();
   const useRu=ruBox.checked;
   let hits=data;
@@ -162,10 +169,10 @@ ruBox.addEventListener('change',render);
 q.addEventListener('input',()=>{q.setAttribute('placeholder',ruBox.checked?'Russian…':'SLP1 or Russian…')});
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',async()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on'); layer=b.dataset.layer;
-  await load(layer); render();
+  b.classList.add('on');
+  await selectLayer(b.dataset.layer);
 }));
-(async()=>{await load('root'); render();})();
+selectLayer('root');
 </script>
 
 <footer style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;margin-top:32px;padding:18px 16px;border-top:1px solid var(--line);background:var(--chip);font-size:.95rem">
